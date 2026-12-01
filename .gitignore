@@ -1,0 +1,39 @@
+# Python & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+
+# Secrets & local machine state
+.env
+.env.*
+!.env.example
+.gpu/
+.tools/
+*.pem
+*.key
+*.p12
+*.pfx
+.DS_Store
+
+# CUDA / compiler build outputs
+*.cubin
+*.fatbin
+*.ptx
+*.sass
+*.o
+*.so
+*.a
+build/
+dist/
+
+# Large experiment outputs & archives
+results/
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.npz
+*.npy
+*.trace.json.gz

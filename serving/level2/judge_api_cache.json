@@ -1,0 +1,300 @@
+{
+ "_note": "Copy of https://openkernelchallenge.dev/api/v1/serving fetched 2026-11-13 21:55 UTC (limits left out); level2.py refreshes it when the site answers.",
+ "base": {
+  "commit": "297e54fd105e974cdf401e5b4d20253a22c16f90",
+  "image": "lmsysorg/sglang@sha256:f832b5c39559c9caa900b22ad37c76fcce66470676855c42052102c537812f1f",
+  "release": "v0.5.23",
+  "repository": "https://github.com/sgl-project/sglang",
+  "source": "/sgl-workspace/sglang"
+ },
+ "check": {
+  "deadline_min": 40,
+  "per_day": 3,
+  "rescore_conversations": 10,
+  "rungs": [
+   {
+    "concurrency": 16,
+    "conversations_per_slot": 2,
+    "reps": 1
+   }
+  ],
+  "rungs_by_users": {
+   "1": [
+    {
+     "concurrency": 1,
+     "conversations_per_slot": 2,
+     "reps": 3
+    }
+   ],
+   "16": [
+    {
+     "concurrency": 16,
+     "conversations_per_slot": 2,
+     "reps": 1
+    }
+   ],
+   "32": [
+    {
+     "concurrency": 32,
+     "conversations_per_slot": 1,
+     "reps": 1
+    }
+   ],
+   "4": [
+    {
+     "concurrency": 4,
+     "conversations_per_slot": 2,
+     "reps": 3
+    }
+   ]
+  },
+  "users": [
+   1,
+   4,
+   16,
+   32
+  ]
+ },
+ "concurrency": [
+  1,
+  4,
+  16,
+  32
+ ],
+ "debug": null,
+ "docs": "https://openkernelchallenge.dev/rules",
+ "guides": [],
+ "launch": {
+  "args": [
+   "--model-path",
+   "meta-models/Muse-Spark-Open-816B-A42B-NVFP4",
+   "--speculative-draft-model-path",
+   "RadixArk/Muse-Spark-Open-DFlash2",
+   "--tp-size",
+   "8",
+   "--ep-size",
+   "8",
+   "--quantization",
+   "modelopt_fp4",
+   "--moe-runner-backend",
+   "marlin",
+   "--mem-fraction-static",
+   "0.85",
+   "--speculative-algorithm",
+   "DFLASH",
+   "--speculative-num-draft-tokens",
+   "8",
+   "--speculative-draft-attention-backend",
+   "fa4",
+   "--mm-feature-transport",
+   "cpu",
+   "--enable-hierarchical-cache",
+   "--hicache-size",
+   "160",
+   "--chunked-prefill-size",
+   "16384",
+   "--context-length",
+   "131072",
+   "--enable-cache-report",
+   "--incremental-streaming-output",
+   "--random-seed",
+   "1234",
+   "--max-running-requests",
+   "32",
+   "--cuda-graph-max-bs-decode",
+   "32"
+  ],
+  "env": {
+   "SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN": "1",
+   "SGLANG_TIMEOUT_KEEP_ALIVE": "1800"
+  }
+ },
+ "launch_flags": {
+  "denied": {
+   "changes the model or makes speculation inexact": [
+    "--model-path",
+    "--revision",
+    "--json-model-override-args",
+    "--*lora*",
+    "--speculative-accept-threshold-*",
+    "--speculative-use-rejection-sampling",
+    "--watermark-*",
+    "--decrypted-config-file",
+    "--custom-weight-loader",
+    "--model-loader-extra-config",
+    "--preferred-sampling-params",
+    "--sampling-defaults",
+    "--model-impl",
+    "--tokenizer-path",
+    "--checkpoint-engine-*",
+    "--modelexpress-config",
+    "--kt-*",
+    "--speculative-draft-model-quantization",
+    "--speculative-draft-kv-cache-dtype",
+    "--speculative-draft-load-format",
+    "--speculative-draft-model-revision",
+    "--decrypted-draft-config-file",
+    "--speculative-token-map",
+    "--speculative-ngram-external-corpus-path",
+    "--speculative-dspark-*-path"
+   ],
+   "changes the target model's precision": [
+    "--dtype",
+    "--quantization*",
+    "--kv-cache-dtype",
+    "--prefill-kv-cache-dequant-dtype",
+    "--modelopt-*",
+    "--quantize-and-serve",
+    "--enable-tf32-matmul",
+    "--enable-quant-communications",
+    "--deepep-dispatcher-output-dtype",
+    "--flashinfer-mxfp4-moe-precision",
+    "--quantization-param-path",
+    "--enable-w4a4-mxfp4-megamoe",
+    "--speculative-enable-w4a4-mxfp4-megamoe",
+    "--rl-quant-profile"
+   ],
+   "is set by the judge": [
+    "--config",
+    "--host",
+    "--port",
+    "--max-running-requests",
+    "--cuda-graph-max-bs-decode",
+    "--cuda-graph-config",
+    "--cuda-graph-bs-decode",
+    "--speculative-draft-model-path",
+    "--load-format",
+    "--skip-tokenizer-init",
+    "--enable-cache-report",
+    "--incremental-streaming-output"
+   ],
+   "keeps state outside the server or sends data out of the pod": [
+    "--hicache-storage-*",
+    "--*lmcache*",
+    "--*flexkv*",
+    "--*external-linker*",
+    "--weight-cache-*",
+    "--remote-instance-*",
+    "--otlp-*",
+    "--kv-events*",
+    "--load-publish-endpoint",
+    "--export-metrics-*",
+    "--debug-tensor-dump-*",
+    "--crash-dump-folder",
+    "--log-requests*",
+    "--forward-hooks",
+    "--encoder-*urls",
+    "--decoupled-spec-*endpoint*",
+    "--nnodes",
+    "--node-rank",
+    "--dist-init-addr",
+    "--nccl-init-addr",
+    "--disaggregation-*",
+    "--spec-trace-dir",
+    "--file-storage-path"
+   ],
+   "truncates prompts": [
+    "--context-length",
+    "--allow-auto-truncate"
+   ]
+  },
+  "rules": "- It changes the target model's precision: --dtype, --quantization*, --kv-cache-dtype, --prefill-kv-cache-dequant-dtype, --modelopt-*, --quantize-and-serve, --enable-tf32-matmul, --enable-quant-communications, --deepep-dispatcher-output-dtype, --flashinfer-mxfp4-moe-precision, --quantization-param-path, --enable-w4a4-mxfp4-megamoe, --speculative-enable-w4a4-mxfp4-megamoe, --rl-quant-profile\n- It changes the model or makes speculation inexact: --model-path, --revision, --json-model-override-args, --*lora*, --speculative-accept-threshold-*, --speculative-use-rejection-sampling, --watermark-*, --decrypted-config-file, --custom-weight-loader, --model-loader-extra-config, --preferred-sampling-params, --sampling-defaults, --model-impl, --tokenizer-path, --checkpoint-engine-*, --modelexpress-config, --kt-*, --speculative-draft-model-quantization, --speculative-draft-kv-cache-dtype, --speculative-draft-load-format, --speculative-draft-model-revision, --decrypted-draft-config-file, --speculative-token-map, --speculative-ngram-external-corpus-path, --speculative-dspark-*-path\n- It truncates prompts: --context-length, --allow-auto-truncate\n- It keeps state outside the server or sends data out of the pod: --hicache-storage-*, --*lmcache*, --*flexkv*, --*external-linker*, --weight-cache-*, --remote-instance-*, --otlp-*, --kv-events*, --load-publish-endpoint, --export-metrics-*, --debug-tensor-dump-*, --crash-dump-folder, --log-requests*, --forward-hooks, --encoder-*urls, --decoupled-spec-*endpoint*, --nnodes, --node-rank, --dist-init-addr, --nccl-init-addr, --disaggregation-*, --spec-trace-dir, --file-storage-path\n- It is set by the judge: --config, --host, --port, --max-running-requests, --cuda-graph-max-bs-decode, --cuda-graph-config, --cuda-graph-bs-decode, --speculative-draft-model-path, --load-format, --skip-tokenizer-init, --enable-cache-report, --incremental-streaming-output"
+ },
+ "min_cli": "0.8.0",
+ "open": true,
+ "per_day": 1,
+ "priority": {
+  "at": 1794428537.9326208,
+  "by": "admin.py serving-priority set",
+  "size": 102,
+  "tiers": [
+   {
+    "name": "overall top 50",
+    "size": 50
+   },
+   {
+    "name": "top 10 on a problem board",
+    "size": 4
+   },
+   {
+    "name": "rest of the overall top 100",
+    "size": 48
+   }
+  ]
+ },
+ "reps": 3,
+ "rules": {
+  "allowed_prefix": "python/sglang/",
+  "allowed_suffixes": [
+   ".py",
+   ".cu",
+   ".cuh",
+   ".h",
+   ".hpp",
+   ".c",
+   ".cc",
+   ".cpp",
+   ".json"
+  ],
+  "forbidden_prefixes": [
+   "python/sglang/srt/model_loader/"
+  ],
+  "forbidden_words": [
+   "KC_RESULT",
+   "KC_SERVING",
+   "/kc-root",
+   "result_secret",
+   "serviceaccount"
+  ],
+  "max_line_chars": 400,
+  "max_patch_bytes": 409600,
+  "summary": [
+   "a unified diff (git diff) against the base commit, changing only files under python/sglang/",
+   "not weight loading (python/sglang/srt/model_loader/)",
+   "only source files (.py, .cu, .cuh, .h, .hpp, .c, .cc, .cpp, .json); no renames, mode changes, symlinks, binary patches or empty new files",
+   "no added line over 400 characters; at most 400 KB",
+   "the model must stay the model: 8 routed experts per token, the 2,048-token window, every norm",
+   "lossless: no lower precision, approximations or skipped work",
+   "the drafter is DFlash with its released weights: make it run faster, but don't change, retrain or replace it",
+   "other drafting may only use the requests themselves: prompt lookup and n-grams from the conversation",
+   "readable source: no compressed, encoded or obfuscated code"
+  ]
+ },
+ "rungs": [
+  {
+   "concurrency": 1,
+   "conversations_per_slot": 2,
+   "reps": 3
+  },
+  {
+   "concurrency": 4,
+   "conversations_per_slot": 2,
+   "reps": 3
+  },
+  {
+   "concurrency": 16,
+   "conversations_per_slot": 2,
+   "reps": 3
+  },
+  {
+   "concurrency": 32,
+   "conversations_per_slot": 1,
+   "reps": 1
+  }
+ ],
+ "tracks": {
+  "ends": "2026-11-20T00:00:00-08:00",
+  "kernels": {
+   "closes": "2026-11-05T00:00:00-08:00",
+   "open": false
+  },
+  "launch": "2026-10-22T11:00:00-07:00",
+  "note": "The kernel track has closed. The serving track is open until Nov 19 at 11:59 pm PT.",
+  "phase": "serving",
+  "serving": {
+   "closes": "2026-11-20T00:00:00-08:00",
+   "open": true,
+   "opens": "2026-11-12T09:00:00-08:00"
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+  "rules": {
+    "allowed_prefix": "python/sglang/",
+    "allowed_suffixes": [
+      ".py",
+      ".cu",
+      ".cuh",
+      ".h",
+      ".hpp",
+      ".c",
+      ".cc",
+      ".cpp",
+      ".json"
+    ],
+    "forbidden_prefixes": [
+      "python/sglang/srt/model_loader/"
+    ],
+    "forbidden_words": [
+      "KC_RESULT",
+      "KC_SERVING",
+      "/kc-root",
+      "result_secret",
+      "serviceaccount"
+    ],
+    "max_line_chars": 400,
+    "max_patch_bytes": 409600,
+    "summary": [
+      "a unified diff (git diff) against the base commit, changing only files under python/sglang/",
+      "not weight loading (python/sglang/srt/model_loader/)",
+      "only source files (.py, .cu, .cuh, .h, .hpp, .c, .cc, .cpp, .json); no renames, mode changes, symlinks, binary patches or empty new files",
+      "no added line over 400 characters; at most 400 KB",
+      "lossless: no lower precision, approximations or skipped work beyond what stock SGLang does",
+      "launch flags: change them in the flags file okc serve init writes, except the ones it lists as fixed",
+      "at most 2 GB more GPU memory per GPU than stock SGLang",
+      "time to first token at most 2x stock SGLang's at each load",
+      "readable source: no compressed, encoded or obfuscated code",
+      "written like an SGLang pull request: nothing special-cased to the challenge's workload or load levels, and nothing that breaks other models or GPUs"
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+Muse Spark Open Kernel Challenge 2026 — team maxgrev
+Copyright 2026 maxgrev
+
+Licensed under the Apache License, Version 2.0 (see LICENSE), except where an
+individual file explicitly states another license (such as MIT).
+
+This repository incorporates or adapts code and ideas from public open-source
+projects and Muse Spark Open Kernel Challenge submissions. Every original
+copyright notice and license header is preserved in the corresponding source
+files:
+
+1. SGLang (v0.5.23, commit 297e54fd) — https://github.com/sgl-project/sglang
+   Licensed under the Apache License, Version 2.0.
+   The unified diffs under serving/patches/ target SGLang commit 297e54fd.
+
+2. vjeux/okc-2026 — https://github.com/vjeux/okc-2026 (commit f35a41e)
+   Copyright vjeux. Licensed under the Apache License, Version 2.0.
+
+3. alygg77/okc-muse-spark-kernels — https://github.com/alygg77/okc-muse-spark-kernels (commit 6cae49a)
+   Copyright 2026 alygg77. Licensed under the Apache License, Version 2.0.
+
+4. keell0renz/muse-open-kernel-challenge — https://github.com/keell0renz/muse-open-kernel-challenge
+   Licensed under the Apache License, Version 2.0.
+   (Which also attributes chenwainuo/okc, ZhimaoL/sglang, Madhavan113/ParadigmKernelChallenge,
+   and zhebrak under the Apache License, Version 2.0.)
+
+5. NathenFernandes/muse-bf16-proj — https://github.com/NathenFernandes/muse-bf16-proj
+   Copyright (c) 2026 Nathen Fernandes. Licensed under the MIT License.
+   (Used in serving/kernels/muse_spark_router.cu, serving/kernels/muse_spark_small_gemm.cu,
+   kernels/muse_bf16_proj/kl_bf16.py, and serving/patches/.)
+
+6. rohanarun/Auto-research-agent — https://github.com/rohanarun/Auto-research-agent (commit 51e240a)
+   Copyright (c) 2026 Rohan Arun. Licensed under the MIT License.
+   (Adapted in serving/kernels/muse_spark_decode_moe.cu, kernels/muse_decode_layer/ag43.py,
+   kernels/muse_moe_w4a16/moe26.py, and serving/patches/.)
+
+7. gauravjain14/muse-okc-submissions — https://github.com/gauravjain14/muse-okc-submissions (commit 30a2bcf)
+   Copyright 2026 Gaurav Jain. Licensed under the Apache License, Version 2.0.
+   (Adapted in serving/kernels/muse_spark_verify_attn.cu and serving/patches/.)
+
+8. hariappi/okc-muse-spark-kernels — https://github.com/hariappi/okc-muse-spark-kernels
+   Licensed under the Apache License, Version 2.0.
+
+9. ZhimaoL/sglang (commit b0a2c3433b, Apache License 2.0) and Matsvei ('matvey',
+   OKC submission under Apache License 2.0): credited in place in the relevant
+   serving patches and kernel submissions.
+
+10. Evaluation workload trace scripts in serving/ reference public coding trajectories
+    from nebius/SWE-rebench-openhands-trajectories (CC-BY-4.0); no dataset rows or
+    gated model weights/configs are distributed in this repository.
