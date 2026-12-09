@@ -1,16 +1,16 @@
-# Muse Spark Open Kernel Challenge 2026 — Team `maxgrev`
+# Muse Spark Open Kernel Challenge 2026 (`maxgrev`)
 
 Curated Hopper (`sm_90a`) CUDA kernels, 8×H200 SGLang serving patches, verification harness, and technical + operational postmortems from **Max Grev**'s 30-day run in the **Muse Spark Open Kernel Challenge** (October 22 – November 20, 2026), optimizing Meta's `Muse-Spark-Open-816B-A42B-NVFP4` model + `DFlash2` speculative drafter on NVIDIA H200 SXM GPUs.
 
-**1-person team · `~$575` rented spot/preemptible GPUs · 30 days → Top 30 of 356 serving teams (`3.23×` on an 816B MoE, `38,302 tok/s/GPU`).** I directed strategy, hardware budgets, verification gates, and architecture calls while running an autonomous multi-agent coding rig (`Claude`, `Codex`, and external adversarial reviews from `GPT-6.1 Astra` and `Gemini`) to build the kernels, serving patches, and tooling.
+**Solo entrant · `~$575` rented spot/preemptible GPUs · 30 days → Top 30 of 356 serving entries (`3.23×` on an 816B MoE, `38,302 tok/s/GPU`).** I directed strategy, hardware budgets, verification gates, and architecture calls while running an autonomous multi-agent coding rig (`Claude`, `Codex`, and external adversarial reviews from `GPT-6.1 Astra` and `Gemini`) to build the kernels, serving patches, and tooling.
 
 ---
 
 ## Highlights (15-Second Summary)
 
-- **3.2341× held-out median (`-0.01 GB` vs. stock)** on an 816B MoE across 8×H200 in `409,432 bytes` — custom Hopper NVFP4/BF16 MoE & attention kernels, runtime NVSwitch expert replication (`REPRT`+`D3Y`), 4-band multicast reduce-scatter (`M4`), sequence-split prefill (`OPF`), merged prefill+verify (`D2`), and Triton prompt lookup (`PL4`/`PL5`).
-- **Exact ±8 MiB forensic proof of a PyTorch caching-allocator staircase:** How skipping a large eager `torch.cat` paradoxically added `+5.1 GB` peak VRAM via ascending bucket sizes, verified across 25/25 multi-GPU arms — plus the 150-byte persistent-buffer fix ([`T2`](serving/patches/patch_N3uFAT2cD60TdCeNfPr2LMScPTdD3YM4R4S_T2.diff)).
-- **Hard data on agentic GPU economics:** Full audit of **11.49B AI tokens** (`$0` extra token spend on flat-rate subscriptions — **`$4,149` illustrative API list-price equivalent**, `7.2×` our `~$575` rented GPU bill), isolating the exact `25%–33%` harness/cache leaks (5-min cache expiries, 72K launch prefixes, 900K context bloat, 94% single-tool-call chatter).
+- **3.2341× held-out median (`-0.01 GB` vs. stock)** on an 816B MoE across 8×H200 in `409,432 bytes` -- custom Hopper NVFP4/BF16 MoE & attention kernels, runtime NVSwitch expert replication (`REPRT`+`D3Y`), 4-band multicast reduce-scatter (`M4`), sequence-split prefill (`OPF`), merged prefill+verify (`D2`), and Triton prompt lookup (`PL4`/`PL5`).
+- **Exact ±8 MiB forensic proof of a PyTorch caching-allocator staircase:** How skipping a large eager `torch.cat` paradoxically added `+5.1 GB` peak VRAM via ascending bucket sizes, verified across 25/25 multi-GPU arms -- plus the 150-byte persistent-buffer fix ([`T2`](serving/patches/patch_N3uFAT2cD60TdCeNfPr2LMScPTdD3YM4R4S_T2.diff)).
+- **Hard data on agentic GPU economics:** Full audit of **11.49B AI tokens** (`$0` extra token spend on flat-rate subscriptions -- **`$4,149` illustrative API list-price equivalent**, `7.2×` our `~$575` rented GPU bill), isolating the exact `25%–33%` harness/cache leaks (5-min cache expiries, 72K launch prefixes, 900K context bloat, 94% single-tool-call chatter).
 - **Side-by-side postmortem of official `#1` (`DongyunZou`, `4.4164×`, `-1.91 GB`) & the AgentX reality check:** How `#1` broke past the `~3.8×` ceiling with end-to-end fused SM90 attention, sequence-parallel NVFP4 MoE + dynamic CUDA-IPC guest experts, 8-node DFlash verify trees, and `humanize` + `NVlabs/kda` (merging two PRs into upstream SGLang and winning maintainer review over raw-speed leader `#4` `pjmullin3`'s `4.5130×`) -- plus why out-of-distribution AgentX sweeps flipped the leaderboard.
 
 ---
@@ -18,8 +18,11 @@ Curated Hopper (`sm_90a`) CUDA kernels, 8×H200 SGLang serving patches, verifica
 ## Results at a Glance
 
 ### Serving Track (8×H200 SXM, SGLang `v0.5.23` / `297e54fd`)
+
+![maxgrev vs. SGLang](docs/assets/maxgrev-vs-sglang.png)
+
 - **Final Standing:** **`3.2341×`** held-out 3-run median (**`-0.01 GB`** vs. stock; **`#27`** of Paradigm's top-30 held-out reruns on the [`serving`](https://github.com/paradigmxyz/muse-spark-open-kernel-challenge/tree/serving) branch; **`#26 of 356`** on the public leaderboard at **`3.2143×`**, official submission [`PR #26`](https://github.com/paradigmxyz/muse-spark-open-kernel-challenge/pull/26), `job 3f3c62f4938a4a54`; final Dec 7 SGLang-reviewed standings published the prize-winning top 10, led by **`#1` `DongyunZou`** at `4.4164×` median)
-- **32-User Throughput:** **`38,302 tok/s per GPU`** (vs. stock `12,594 tok/s/GPU`), cutting first-turn p90 TTFT from `~185 s` to `59 s`
+- **32-User Throughput:** **`38,302 tok/s per GPU`** (vs. stock `12,594 tok/s/GPU`), cutting first-turn p90 TTFT from `~185 s` to `59 s` while holding `p50` decode interactivity at `108.9 tok/s/user` (`3.9×` stock)
 - **Public Per-Load Speedup Ratios (`1 / 4 / 16 / 32` users):** `3.4208×` / `3.2855×` / `3.1230×` / `3.0412×` (`+0.6 GB` public, `-0.01 GB` across official held-out reruns vs. `+2.0 GB` cap; Nov 19 fallback `gate` at `3.1034×`, `-3.3 GB`)
 - **Patch Footprint:** [`409,432 bytes`](serving/patches/patch_N3uFAT2cD60TdCeNfPr2LMScPTdD3YM4R4S.diff) across 42 files under `python/sglang/` (168 B under the 400 KiB cap), plus a post-close zero-staircase memory fix ([`T2`](serving/patches/patch_N3uFAT2cD60TdCeNfPr2LMScPTdD3YM4R4S_T2.diff))
 
@@ -96,7 +99,7 @@ I'm turning the operational lessons and hard invariants from [Part 2](docs/postm
 
 ## License & Attribution
 
-Original code and documentation by team `maxgrev` are licensed under the **Apache License 2.0** ([`LICENSE`](LICENSE)).
+Original code and documentation by Max Grev (`maxgrev`) are licensed under the **Apache License 2.0** ([`LICENSE`](LICENSE)).
 
 Portions of our kernel and serving submissions build on public Apache-2.0 and MIT open-source contributions from the OKC community and upstream SGLang, with full copyright notices preserved in place and summarized in [`NOTICE`](NOTICE):
 - [`vjeux/okc-2026`](https://github.com/vjeux/okc-2026) (Apache-2.0)

@@ -1,6 +1,6 @@
 # Running Autonomous AI Agents on Real GPUs: Setup, Operational Lessons & Hard Invariants
 
-**Team:** `maxgrev`  
+**Author:** Max Grev (`maxgrev`)  
 **Window:** October 22 – November 20, 2026 (2 weeks Kernel Track + 1 week prep + 10 days Serving Track)  
 **Scope:** Multi-agent orchestration (`Claude Fable 5.2` + `Opus/Sonnet/Haiku 5.5` helpers + `Codex` harness + external models `GPT-6.1 Astra`, `Gemini Argon`, `Gemini Neon`), GPU & AI token economics, the top-10 gap forensic, failure postmortems, and seven hard invariants for GPU coding agents  
 **Outcome:** `2.3084×` median Kernel Track (`#79` final; `2.3138×` public) → **`3.2341×`** Serving Track held-out median (`-0.01 GB` vs. stock; **`#27`** of Paradigm's top-30 held-out reruns on the `serving` branch; **`#26 / 356`** public at `3.2143×`, `job 3f3c62f4938a4a54`; official Dec 7 SGLang-reviewed **`#1` `DongyunZou`** at `4.4164×` median / `-1.91 GB`, fastest raw rerun `#4` `pjmullin3` at `4.5130×`)  
@@ -53,6 +53,8 @@ To put the sheer scale of our agentic workload in perspective, our post-close tr
 Still, translating `11.49 billion` tokens into API list dollars is deeply revealing for two reasons: (1) even on flat-rate subscriptions, wasted tokens directly burn weekly usage limits and add latency on every turn, and (2) for anyone running autonomous GPU-optimization loops over pay-as-you-go APIs, harness overhead can easily dwarf the GPU bill (`7.2×` at list prices).
 
 ### Total Serving Track Resource Footprint (Nov 12 – Nov 20)
+
+![Agentic GPU Economics & Harness Drag](../assets/agentic-economics.png)
 
 | Resource | Volume | Cost / API List-Price Equiv. | Key Efficiency Finding |
 |---|---|---|---|

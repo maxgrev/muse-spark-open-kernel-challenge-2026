@@ -1,6 +1,6 @@
 # From 79th Place to 3.23× on an 816B MoE: A 30-Day Technical Postmortem of the Muse Spark Open Kernel Challenge
 
-**Team:** `maxgrev`  
+**Author:** Max Grev (`maxgrev`)  
 **Window:** October 22 – November 20, 2026 (2 weeks Kernel Track + 1 week prep + 10 days Serving Track)  
 **Hardware:** NVIDIA H200 SXM (141 GB HBM3e, 4.8 TB/s, NVSwitch 8-GPU nodes) & H100 SXM  
 **Target Model:** Meta's `Muse-Spark-Open-816B-A42B-NVFP4` (62 layers, 256 routed experts, top-8 routing, 46 sliding-window + 16 full-attention layers, DFlash2 speculative drafter)  
@@ -129,6 +129,8 @@ Finishing 79th in the Kernel Track stung — and that sting was the best thing t
 
 ### The 9-Day Climb: From `1.00×` to `3.2143×` [M]
 
+![Nine-Day Serving Climb & Memory Headroom](../assets/serving-9day-climb.png)
+
 | Day (UTC) | Score | `1 / 4 / 16 / 32u` tok/s per GPU | Mem vs Stock | Key Additions & Notes |
 |---|---:|---|---:|---|
 | Stock SGLang | `1.0000×` | ~3,700 / 7,100 / 10,800 / 12,600 *(node-dependent)* | `0.0 GB` | Marlin NVFP4 MoE, FA3, DFlash2 (width 8), HiCache on |
@@ -226,7 +228,9 @@ On the final night (Nov 20, `02:37 UTC`), after `nov20/c2` revealed that `tier-o
 **Where did `+5.1 GB` come from?** Startup logs of `nov20/c3` and `nov20/scored` were byte-identical (`available_gpu_mem = 23.11 GB`). `lane MEMR` pointed at `TAPS`'s `torch.cat` as the top suspect but couldn't prove it. By correlating `power.csv` second-by-second against `server.log` across all **25 16K-chunk arms** of `results/nebius/s25-1..s30-1`, an external review proved the exact mechanism to **±8 MiB**:
 
 > [!WARNING]
-> **Plain-English Mental Model (The PyTorch Allocator Staircase):** Imagine packing suitcases into storage lockers where you can never combine two small lockers into one big locker. `gate` (without `TAPS`) immediately requested one giant **1,280 MiB** locker on Chunk 1 (`16,384` tokens), and every smaller suitcase fit inside it forever. `B8` (with `TAPS`) cleverly skipped the giant locker on Chunk 1 — so instead, whenever a merged `D2` final chunk or input-logprob correctness batch arrived with a *new record-high* bucket size `B` (say `6,144 → 8,192 → 10,240 → 12,800 → 14,848 → 16,384`), PyTorch couldn't fit `B × 80 KiB` into the smaller free lockers and rented a **brand-new CUDA locker every time**, stranding all of them simultaneously!
+> **Plain-English Mental Model (The PyTorch Allocator Staircase):** Imagine packing suitcases into storage lockers where you can never combine two small lockers into one big locker. `gate` (without `TAPS`) immediately requested one giant **1,280 MiB** locker on Chunk 1 (`16,384` tokens), and every smaller suitcase fit inside it forever. `B8` (with `TAPS`) cleverly skipped the giant locker on Chunk 1 -- so instead, whenever a merged `D2` final chunk or input-logprob correctness batch arrived with a *new record-high* bucket size `B` (say `6,144 → 8,192 → 10,240 → 12,800 → 14,848 → 16,384`), PyTorch couldn't fit `B × 80 KiB` into the smaller free lockers and rented a **brand-new CUDA locker every time**, stranding all of them simultaneously!
+
+![The +5.1 GB PyTorch Allocator Staircase](../assets/allocator-staircase.png)
 
 - **The code site:** [`MuseSparkTextForCausalLM._taps_out`](../../serving/patches/patch_N3uFAT2cD60TdCeNfPr2LMScPTdD3YM4R4S.diff#L7869-L7878) returns `[b]` (1 tensor → 0 bytes) on normal `16,384` chunks, but on `D2` batches and input-logprob batches splits `b` into 5 views → `pack_aux_hidden_states` runs `torch.cat` allocating **`B × 80 KiB`** (`[B, 40960]` BF16) for whichever of SGLang's 74 prefill buckets `B` that batch padded to.
 - **Exact empirical validation across 25/25 Nebius arms (`s25-1..s30-1`) [M]:** The zero-parameter sum $\sum_{\text{record-high } B_k \text{ between flushes}} B_k \times 80\text{ KiB}$ matched every single measured `nvidia-smi` peak rise (`1,348` to `3,398 MiB`) with a **`+8 MiB` median residual**! On the *exact same patch and trace* (`s30-1/s26_b` vs `s26_b2`), random arrival order alone swung peak memory from `+1,404 MiB` (`[3328, 13824]`) to `+3,118 MiB` (`[896, 10240, 13824, 14848]`).
@@ -261,6 +265,9 @@ On the final night (Nov 20, `02:37 UTC`), after `nov20/c2` revealed that `tier-o
 On November 28, 2026, Paradigm open-sourced submissions from both tracks ([`paradigmxyz/muse-spark-open-kernel-challenge`](https://github.com/paradigmxyz/muse-spark-open-kernel-challenge), **356 open-sourced Serving Track PRs**) and published official **3× held-out workload reruns** of the top 30 serving submissions alongside an independent **AgentX** sweep on the [`serving`](https://github.com/paradigmxyz/muse-spark-open-kernel-challenge/tree/serving) branch (`reruns.csv` and `agentx.csv`). On December 7, 2026, Paradigm posted the final prize-winning top-10 standings after completing review with **SGLang maintainers** (as announced on November 3, factoring in code cleanliness, modularity, and upstream mergeability): **`DongyunZou` ([`PR #2`](https://github.com/paradigmxyz/muse-spark-open-kernel-challenge/pull/2), `4.4164×` held-out median, `-1.91 GB`) won `#1` ($50,000 + H200)** with two PRs from the stack already merged into upstream `sgl-project/sglang`, while raw held-out speed leader `pjmullin3` ([`PR #1`](https://github.com/paradigmxyz/muse-spark-open-kernel-challenge/pull/1), `4.5130×` median, `-0.63 GB`) placed `#4`.
 
 ### Our Standing: `#26` Public / `#27` Held-Out Rerun (`3.2341×`, `-0.01 GB`)
+
+![maxgrev vs. SGLang](../assets/maxgrev-vs-sglang.png)
+
 - **Official numbers (`maxgrev`, [`PR #26`](https://github.com/paradigmxyz/muse-spark-open-kernel-challenge/pull/26), run `3f3c62f4938a4a54`):**
   - **Public leaderboard:** **`#26 / 356`** at **`3.2143×`** (`+0.6 GB` memory vs. stock; Nov 19 fallback `gate` at `3.1034×`, `-3.3 GB`).
   - **Official held-out reruns (3× median):** **`3.2383×` / `3.1023×` / `3.2341×`** -> **median `3.2341×`**, **place `#27`** (Paradigm only published final maintainer-reviewed places for the prize-winning top 10, so `#26` public / `#27` held-out rerun remain our exact published standing).
