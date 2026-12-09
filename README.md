@@ -44,8 +44,8 @@ Curated Hopper (`sm_90a`) CUDA kernels, 8×H200 SGLang serving patches, verifica
    The full GPU & serving systems arc across both tracks: Hopper `sm_90a` kernels, NVSwitch communication & hot-expert replication (`REPRT`+`D3Y`, `M4` 4-band multicast reduce-scatter, `OPF`), lossless unread-work cuts (`FLT2`, `D2`, `NARB`), our ±8 MiB forensic proof of the `TAPS + D2` PyTorch caching-allocator staircase, and an **Epilogue comparing our `#27` held-out rerun (`3.2341×`, `-0.01 GB`) against official `#1` (`DongyunZou`, `4.4164×` median, `-1.91 GB`), fastest raw rerun `#4` (`pjmullin3`, `4.5130×`), and Paradigm's AgentX sweep**.
 2. **[Part 2 — Agentic Setup, Token/GPU Economics & Hard Invariants](docs/postmortem/part2-agentic-setup-and-lessons.md)**  
    How we ran autonomous AI agents on live H200/H100 clusters (`11.49B` tokens analyzed at illustrative API list-price scale vs. `~$575` rented GPUs, while running on flat-rate subscriptions), why whole-gap blindness and explore/exploit coupling limited our ceiling, **seven non-bypassable engineering invariants** for GPU coding agents, and an **Epilogue comparing our rig against `#1` `DongyunZou`'s `humanize` + `NVlabs/kda` workflow, zero-recompile/logprob-cap gates, and upstreamable SGLang stack** (plus `#4` `pjmullin3`'s atomic cut algebra and 8×H200 pre-flight gate).
-3. **[Curated External Tools, Skills & Reading Index (275 Links)](docs/resources/links.md)**  
-   External tools, repos, papers, GPU providers, and high-leverage agent skills & profilers (including SGLang's 27 built-in skills, `caoshiyi/EAT`, `ncu`/`nsys`/`sm-profiler`, and `InferenceX`/AgentX) referenced during the 30-day sprint.
+3. **[Curated Tools, Skills & Technical References](docs/resources/links.md)**  
+   The six high-leverage tools/skills our agent genuinely missed (SGLang's 27 `.agents/skills`, `ncu`/`nsys`/`sm-profiler`, `sybil` hill-climbing skill, `caoshiyi/EAT`, `TileLang`, and `InferenceX`/AgentX), top-entry write-ups (`#1` `DongyunZou`, `#2` `ZhimaoL`, `#4` `pjmullin3`), and the core Hopper/SGLang stack we built on.
 
 ---
 
@@ -54,7 +54,8 @@ Curated Hopper (`sm_90a`) CUDA kernels, 8×H200 SGLang serving patches, verifica
 | Path | What It Contains |
 |---|---|
 | [`docs/postmortem/`](docs/postmortem/) | Flagship Part 1 (Technical) & Part 2 (Agentic Ops & Hard Invariants) postmortems with `#27` / `#1` & AgentX epilogues |
-| [`docs/resources/links.md`](docs/resources/links.md) | Curated 275-link index of external GPU/serving tools, skills, repos, papers, and profilers |
+| [`docs/assets/`](docs/assets/) | Publication-grade throughput, 9-day climb, PyTorch allocator staircase, and agentic-economics charts |
+| [`docs/resources/links.md`](docs/resources/links.md) | Curated reference of high-leverage agent misses, top-entry write-ups, Hopper/PTX docs, and attributed OSS code |
 | [`serving/patches/`](serving/patches/) | Final Serving Track unified diffs against SGLang `297e54fd`: `B8` (`3.2341×` median / `3.2143×` public), post-close `T2` memory fix, and `gate` (`3.1034×`, `-3.3 GB`) |
 | [`serving/flags/`](serving/flags/) | Final SGLang launch flag configs (`B8` and `gate`) |
 | [`serving/kernels/`](serving/kernels/) | Standalone Hopper CUDA kernels (`decode_moe`, `router`, `small_gemm`, `slice_gemm`, `verify_attn`) |
